@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
 
 import chalk from "chalk"
@@ -12,6 +11,7 @@ import {
   CLI_FILE_LOADED_PREFIX,
   CLI_SINGLE_FILE_ONLY_ERROR,
 } from "./messages.js"
+import { readDocumentFile } from "./reader.js"
 import type { CliRuntimeContext } from "./types.js"
 
 // 创建基础 CLI 命令并声明必需文件参数。
@@ -44,7 +44,7 @@ const createRuntimeContext = async (filePath: string): Promise<CliRuntimeContext
 
 // 使用运行时上下文读取目标文件。
 const readTargetFile = async (runtimeContext: CliRuntimeContext) => {
-  await readFile(runtimeContext.filePath, "utf8")
+  await readDocumentFile(runtimeContext.filePath)
 }
 
 // 启动 CLI 并读取用户传入的目标文件。
