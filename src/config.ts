@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 
+import { isFileNotFoundError } from "./utils/filesystem.js"
 import type { DocstreamConfig } from "./types.js"
 
 // 默认用户配置。
@@ -22,18 +23,6 @@ const CONFIG_FILE_PATH = join(homedir(), ".config", "docstream-ai", "config.json
 
 // JSON 文件缩进空格数。
 const JSON_INDENT_SPACES = 2
-
-// 配置文件缺失时使用的 Node.js 错误码。
-const FILE_NOT_FOUND_ERROR_CODE = "ENOENT"
-
-// 判断错误是否表示文件不存在。
-const isFileNotFoundError = (error: unknown) => {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === FILE_NOT_FOUND_ERROR_CODE
-  )
-}
 
 // 判断读取出的配置是否是普通对象。
 const isConfigRecord = (value: unknown): value is Partial<DocstreamConfig> => {
