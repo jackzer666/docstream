@@ -52,7 +52,7 @@ const writeConfig = async (config: DocstreamConfig) => {
 }
 
 // 合并用户配置和默认配置。
-const mergeConfig = (config: Partial<DocstreamConfig>) => {
+const mergeConfig = (config: Partial<DocstreamConfig>): DocstreamConfig => {
   return {
     ...DEFAULT_CONFIG,
     ...config,
@@ -67,7 +67,7 @@ const isMissingDefaultConfigField = (config: Partial<DocstreamConfig>) => {
 }
 
 // 解析配置 JSON，并为损坏内容提供明确错误。
-const parseConfig = (content: string) => {
+const parseConfig = (content: string): Partial<DocstreamConfig> => {
   try {
     const parsedConfig: unknown = JSON.parse(content)
 
@@ -83,7 +83,7 @@ const parseConfig = (content: string) => {
 }
 
 // 加载用户配置，不存在时创建默认配置，缺字段时补齐。
-const loadConfig = async () => {
+const loadConfig = async (): Promise<DocstreamConfig> => {
   try {
     const content = await readFile(CONFIG_FILE_PATH, "utf8")
     const userConfig = parseConfig(content)
@@ -104,4 +104,4 @@ const loadConfig = async () => {
   }
 }
 
-export { CONFIG_FILE_PATH, DEFAULT_CONFIG, loadConfig }
+export { CONFIG_FILE_PATH, loadConfig }

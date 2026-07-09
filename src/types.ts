@@ -10,4 +10,9 @@ type DocstreamConfig = {
   showRealProgress: boolean
 }
 
-export type { DocstreamConfig }
+type CliRuntimeContext = {
+  config: DocstreamConfig
+  filePath: string
+}
+
+export type { CliRuntimeContext, DocstreamConfig }

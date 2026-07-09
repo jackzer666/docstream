@@ -122,7 +122,7 @@ npm install -D typescript tsx tsup @types/node
 ```json
 {
   "theme": "claude",
-    "modelName": "assistant-code-v1",
+  "modelName": "assistant-code-v1",
   "chunkSize": 1000,
   "speedMinMs": 8,
   "speedMaxMs": 45,
@@ -143,13 +143,13 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 实现 `loadConfig()`
-- [ ] 返回完整配置对象
-- [ ] 暂不实现 CLI 参数覆盖配置
+- [x] 实现 `loadConfig()`
+- [x] 返回完整配置对象
+- [x] 暂不实现 CLI 参数覆盖配置
 
 验收标准：
 
-- [ ] 所有模块只使用合并后的配置对象
+- [x] 所有模块只使用合并后的配置对象
 
 ## 6. 阶段三：文件读取
 

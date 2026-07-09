@@ -11,6 +11,7 @@ import {
   CLI_FILE_ARGUMENT_DESCRIPTION,
   CLI_FILE_LOADED_PREFIX,
 } from "./messages.js"
+import type { CliRuntimeContext } from "./types.js"
 
 // 创建基础 CLI 命令并声明必需文件参数。
 const createCliProgram = () => {
@@ -20,6 +21,21 @@ const createCliProgram = () => {
     .argument("<file>", CLI_FILE_ARGUMENT_DESCRIPTION)
 }
 
+// 创建包含完整合并配置的 CLI 运行时上下文。
+const createRuntimeContext = async (filePath: string): Promise<CliRuntimeContext> => {
+  const config = await loadConfig()
+
+  return {
+    config,
+    filePath,
+  }
+}
+
+// 使用运行时上下文读取目标文件。
+const readTargetFile = async (runtimeContext: CliRuntimeContext) => {
+  await readFile(runtimeContext.filePath, "utf8")
+}
+
 // 启动 CLI 并读取用户传入的目标文件。
 const main = async (argv = process.argv) => {
   const program = createCliProgram()
@@ -27,8 +43,9 @@ const main = async (argv = process.argv) => {
   program.parse(argv)
   const [filePath] = program.args
 
-  await loadConfig()
-  await readFile(filePath, "utf8")
+  const runtimeContext = await createRuntimeContext(filePath)
+
+  await readTargetFile(runtimeContext)
   console.log(chalk.dim(`${CLI_FILE_LOADED_PREFIX}: ${filePath}`))
 }
 
@@ -39,5 +56,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   })
 }
 
-export { createCliProgram, main }
+export { createCliProgram, createRuntimeContext, main }
 export default main
