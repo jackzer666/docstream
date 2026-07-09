@@ -11,6 +11,7 @@ import {
   CLI_FILE_LOADED_PREFIX,
   CLI_SINGLE_FILE_ONLY_ERROR,
 } from "./messages.js"
+import { loadProgress } from "./progress.js"
 import { readDocumentFile } from "./reader.js"
 import type { CliRuntimeContext } from "./types.js"
 
@@ -35,10 +36,12 @@ const assertSingleFileInput = (program: Command) => {
 // 创建包含完整合并配置的 CLI 运行时上下文。
 const createRuntimeContext = async (filePath: string): Promise<CliRuntimeContext> => {
   const config = await loadConfig()
+  const progress = await loadProgress()
 
   return {
     config,
     filePath,
+    progress,
   }
 }
 

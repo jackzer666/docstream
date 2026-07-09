@@ -1,8 +1,6 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises"
-import { homedir } from "node:os"
-import { dirname, join } from "node:path"
-
+import { CONFIG_FILE_PATH } from "./paths.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
+import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
 import type { DocstreamConfig } from "./types.js"
 
 // 默认用户配置。
@@ -18,26 +16,9 @@ const DEFAULT_CONFIG: DocstreamConfig = {
   showRealProgress: true,
 }
 
-// 用户配置文件路径。
-const CONFIG_FILE_PATH = join(homedir(), ".config", "docstream-ai", "config.json")
-
-// JSON 文件缩进空格数。
-const JSON_INDENT_SPACES = 2
-
-// 判断读取出的配置是否是普通对象。
-const isConfigRecord = (value: unknown): value is Partial<DocstreamConfig> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-// 格式化配置文件内容。
-const formatConfig = (config: DocstreamConfig) => {
-  return `${JSON.stringify(config, null, JSON_INDENT_SPACES)}\n`
-}
-
 // 写入完整配置文件并确保目录存在。
 const writeConfig = async (config: DocstreamConfig) => {
-  await mkdir(dirname(CONFIG_FILE_PATH), { recursive: true })
-  await writeFile(CONFIG_FILE_PATH, formatConfig(config), "utf8")
+  await writeJsonFile(CONFIG_FILE_PATH, config)
 }
 
 // 合并用户配置和默认配置。
@@ -55,27 +36,19 @@ const isMissingDefaultConfigField = (config: Partial<DocstreamConfig>) => {
   })
 }
 
-// 解析配置 JSON，并为损坏内容提供明确错误。
-const parseConfig = (content: string): Partial<DocstreamConfig> => {
-  try {
-    const parsedConfig: unknown = JSON.parse(content)
-
-    if (!isConfigRecord(parsedConfig)) {
-      throw new Error("配置内容必须是 JSON 对象")
-    }
-
-    return parsedConfig
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`配置文件 JSON 损坏：${CONFIG_FILE_PATH}。${detail}`)
+// 解析配置结构。
+const parseConfig = (value: unknown): Partial<DocstreamConfig> => {
+  if (!isRecord(value)) {
+    throw new Error("配置内容必须是 JSON 对象")
   }
+
+  return value
 }
 
 // 加载用户配置，不存在时创建默认配置，缺字段时补齐。
 const loadConfig = async (): Promise<DocstreamConfig> => {
   try {
-    const content = await readFile(CONFIG_FILE_PATH, "utf8")
-    const userConfig = parseConfig(content)
+    const userConfig = await readJsonFile(CONFIG_FILE_PATH, parseConfig, "配置文件 JSON 损坏")
     const config = mergeConfig(userConfig)
 
     if (isMissingDefaultConfigField(userConfig)) {

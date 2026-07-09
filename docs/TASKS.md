@@ -188,9 +188,9 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 进度路径固定为 `~/.config/docstream-ai/progress.json`
-- [ ] 不存在时自动创建
-- [ ] 结构使用 `files` 对象
+- [x] 进度路径固定为 `~/.config/docstream-ai/progress.json`
+- [x] 不存在时自动创建
+- [x] 结构使用 `files` 对象
 
 建议结构：
 
@@ -202,8 +202,8 @@ npm install -D typescript tsx tsup @types/node
 
 验收标准：
 
-- [ ] 首次运行自动创建进度文件
-- [ ] 进度文件可被正常读取
+- [x] 首次运行自动创建进度文件
+- [x] 进度文件可被正常读取
 
 ### 7.2 文件 ID 生成
 

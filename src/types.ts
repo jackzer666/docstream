@@ -10,9 +10,20 @@ type DocstreamConfig = {
   showRealProgress: boolean
 }
 
+type ProgressFileEntry = {
+  path: string
+  offset: number
+  updatedAt: string
+}
+
+type ProgressStore = {
+  files: Record<string, ProgressFileEntry>
+}
+
 type CliRuntimeContext = {
   config: DocstreamConfig
   filePath: string
+  progress: ProgressStore
 }
 
-export type { CliRuntimeContext, DocstreamConfig }
+export type { CliRuntimeContext, DocstreamConfig, ProgressFileEntry, ProgressStore }
