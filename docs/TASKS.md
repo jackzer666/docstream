@@ -111,11 +111,11 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 在 `src/config.ts` 定义默认配置
-- [ ] 在 `src/types.ts` 定义 `DocstreamConfig` 类型
-- [ ] 配置路径固定为 `~/.config/docstream-ai/config.json`
-- [ ] 不存在时自动创建配置文件
-- [ ] 缺少字段时使用默认值补齐
+- [x] 在 `src/config.ts` 定义默认配置
+- [x] 在 `src/types.ts` 定义 `DocstreamConfig` 类型
+- [x] 配置路径固定为 `~/.config/docstream-ai/config.json`
+- [x] 不存在时自动创建配置文件
+- [x] 缺少字段时使用默认值补齐
 
 默认配置：
 
@@ -135,9 +135,9 @@ npm install -D typescript tsx tsup @types/node
 
 验收标准：
 
-- [ ] 首次运行自动创建配置文件
-- [ ] 配置文件缺字段时运行不报错
-- [ ] JSON 损坏时能给出明确错误提示
+- [x] 首次运行自动创建配置文件
+- [x] 配置文件缺字段时运行不报错
+- [x] JSON 损坏时能给出明确错误提示
 
 ### 5.2 运行时配置合并
 

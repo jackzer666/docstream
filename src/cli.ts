@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url"
 import chalk from "chalk"
 import { Command } from "commander"
 
+import { loadConfig } from "./config.js"
 import {
   CLI_COMMAND_DESCRIPTION,
   CLI_COMMAND_NAME,
@@ -26,6 +27,7 @@ const main = async (argv = process.argv) => {
   program.parse(argv)
   const [filePath] = program.args
 
+  await loadConfig()
   await readFile(filePath, "utf8")
   console.log(chalk.dim(`${CLI_FILE_LOADED_PREFIX}: ${filePath}`))
 }
