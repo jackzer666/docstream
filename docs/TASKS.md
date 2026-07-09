@@ -157,14 +157,14 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 使用 `commander` 获取单个文件路径
-- [ ] 未传文件时显示帮助或错误
-- [ ] 多文件输入时提示第一版仅支持单文件
+- [x] 使用 `commander` 获取单个文件路径
+- [x] 未传文件时显示帮助或错误
+- [x] 多文件输入时提示第一版仅支持单文件
 
 验收标准：
 
-- [ ] `docstream-ai novel.txt` 可识别目标文件
-- [ ] `docstream-ai` 能提示缺少文件
+- [x] `docstream-ai novel.txt` 可识别目标文件
+- [x] `docstream-ai` 能提示缺少文件
 
 ### 6.2 文件校验和读取
 

@@ -10,6 +10,7 @@ import {
   CLI_COMMAND_NAME,
   CLI_FILE_ARGUMENT_DESCRIPTION,
   CLI_FILE_LOADED_PREFIX,
+  CLI_SINGLE_FILE_ONLY_ERROR,
 } from "./messages.js"
 import type { CliRuntimeContext } from "./types.js"
 
@@ -18,7 +19,17 @@ const createCliProgram = () => {
   return new Command()
     .name(CLI_COMMAND_NAME)
     .description(CLI_COMMAND_DESCRIPTION)
+    .allowExcessArguments(true)
     .argument("<file>", CLI_FILE_ARGUMENT_DESCRIPTION)
+}
+
+// 校验当前版本只接收一个文件路径参数。
+const assertSingleFileInput = (program: Command) => {
+  const [, ...extraFilePaths] = program.args
+
+  if (extraFilePaths.length > 0) {
+    program.error(CLI_SINGLE_FILE_ONLY_ERROR)
+  }
 }
 
 // 创建包含完整合并配置的 CLI 运行时上下文。
@@ -41,6 +52,8 @@ const main = async (argv = process.argv) => {
   const program = createCliProgram()
 
   program.parse(argv)
+  assertSingleFileInput(program)
+
   const [filePath] = program.args
 
   const runtimeContext = await createRuntimeContext(filePath)
@@ -56,5 +69,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   })
 }
 
-export { createCliProgram, createRuntimeContext, main }
+export { assertSingleFileInput, createCliProgram, createRuntimeContext, main }
 export default main
