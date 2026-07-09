@@ -83,13 +83,13 @@ dist/
 
 任务：
 
-- [ ] 安装 `commander`
-- [ ] 安装 `chalk`
-- [ ] 评估是否需要 `ora`
-- [ ] 安装开发依赖 `typescript`
-- [ ] 安装开发依赖 `tsx`
-- [ ] 安装开发依赖 `tsup`
-- [ ] 安装开发依赖 `@types/node`
+- [x] 安装 `commander`
+- [x] 安装 `chalk`
+- [x] 评估是否需要 `ora`：MVP 当前没有长耗时加载状态，暂不安装
+- [x] 安装开发依赖 `typescript`
+- [x] 安装开发依赖 `tsx`
+- [x] 安装开发依赖 `tsup`
+- [x] 安装开发依赖 `@types/node`
 
 建议优先：
 
@@ -100,10 +100,10 @@ npm install -D typescript tsx tsup @types/node
 
 验收标准：
 
-- [ ] 可以解析基础命令参数
-- [ ] 可以输出带颜色的文本
-- [ ] 可以执行 `npm run typecheck`
-- [ ] 可以执行 `npm run build`
+- [x] 可以解析基础命令参数
+- [x] 可以输出带颜色的文本
+- [x] 可以执行 `npm run typecheck`
+- [x] 可以执行 `npm run build`
 
 ## 5. 阶段二：配置系统
 

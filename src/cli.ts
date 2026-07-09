@@ -1,17 +1,33 @@
 import { readFile } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
 
-import { CLI_USAGE_MESSAGE } from "./messages.js"
+import chalk from "chalk"
+import { Command } from "commander"
+
+import {
+  CLI_COMMAND_DESCRIPTION,
+  CLI_COMMAND_NAME,
+  CLI_FILE_ARGUMENT_DESCRIPTION,
+  CLI_FILE_LOADED_PREFIX,
+} from "./messages.js"
+
+// 创建基础 CLI 命令并声明必需文件参数。
+const createCliProgram = () => {
+  return new Command()
+    .name(CLI_COMMAND_NAME)
+    .description(CLI_COMMAND_DESCRIPTION)
+    .argument("<file>", CLI_FILE_ARGUMENT_DESCRIPTION)
+}
 
 // 启动 CLI 并读取用户传入的目标文件。
-const main = async () => {
-  const [filePath] = process.argv.slice(2)
+const main = async (argv = process.argv) => {
+  const program = createCliProgram()
 
-  if (!filePath) {
-    throw new Error(CLI_USAGE_MESSAGE)
-  }
+  program.parse(argv)
+  const [filePath] = program.args
 
   await readFile(filePath, "utf8")
+  console.log(chalk.dim(`${CLI_FILE_LOADED_PREFIX}: ${filePath}`))
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -21,5 +37,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   })
 }
 
-export { main }
+export { createCliProgram, main }
 export default main
