@@ -239,15 +239,15 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 在 `src/chunker.ts` 实现 `getNextChunk(content, offset, config)`
-- [ ] 默认按 `chunkSize` 字符切分
-- [ ] 返回 `{ chunk, nextOffset, done }`
+- [x] 在 `src/chunker.ts` 实现 `getNextChunk(content, offset, config)`
+- [x] 默认按 `chunkSize` 字符切分
+- [x] 返回 `{ chunk, nextOffset, done }`
 
 验收标准：
 
-- [ ] 每次输出约 1000 字
-- [ ] offset 能正确前进
-- [ ] 到达文件末尾时 `done` 为 true
+- [x] 每次输出约 1000 字
+- [x] offset 能正确前进
+- [x] 到达文件末尾时 `done` 为 true
 
 ### 8.2 句子边界优化
 
