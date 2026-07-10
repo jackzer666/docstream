@@ -297,35 +297,35 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 创建 `src/theme/claude.ts`
-- [ ] 在 `src/types.ts` 定义主题接口
-- [ ] 实现 `renderHeader()`
-- [ ] 实现 `renderThinking()`
-- [ ] 实现 `decorateChunk()`
-- [ ] 实现 `renderProgress()`
-- [ ] 实现 `renderPrompt()`
-- [ ] 实现 `renderCompletion()`
-- [ ] 实现 `renderError()`
+- [x] 创建 `src/theme/claude.ts`
+- [x] 在 `src/types.ts` 定义主题接口
+- [x] 实现 `renderHeader()`
+- [x] 实现 `renderThinking()`
+- [x] 实现 `decorateChunk()`
+- [x] 实现 `renderProgress()`
+- [x] 实现 `renderPrompt()`
+- [x] 实现 `renderCompletion()`
+- [x] 实现 `renderError()`
 
 验收标准：
 
-- [ ] 主流程不直接拼接主题细节
-- [ ] 后续可以扩展其他主题
+- [x] 主流程不直接拼接主题细节
+- [x] 后续可以扩展其他主题
 
 ### 10.2 顶部界面
 
 任务：
 
-- [ ] 显示 AI CLI 风格标题
-- [ ] 显示 `config.modelName`
-- [ ] 显示 `config.fakeFileName`
-- [ ] 不显示真实文件名
-- [ ] 如果显示进度，使用 `Context indexed: 42%` 这类伪装文案
+- [x] 显示 AI CLI 风格标题
+- [x] 显示 `config.modelName`
+- [x] 显示 `config.fakeFileName`
+- [x] 不显示真实文件名
+- [x] 如果显示进度，使用 `Context indexed: 42%` 这类伪装文案
 
 验收标准：
 
-- [ ] 启动后界面看起来像 AI CLI
-- [ ] 真实文件名不会出现在头部
+- [x] 启动后界面看起来像 AI CLI
+- [x] 真实文件名不会出现在头部
 
 ### 10.3 中度伪装内容
 

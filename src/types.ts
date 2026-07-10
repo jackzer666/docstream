@@ -30,4 +30,30 @@ type CliRuntimeContext = {
   progress: ProgressStore
 }
 
-export type { CliRuntimeContext, DocstreamConfig, ProgressFileEntry, ProgressStore }
+type ThemeRuntimeState = {
+  offset: number
+  totalLength: number
+}
+
+type Theme = {
+  renderHeader: (config: DocstreamConfig, runtimeState: ThemeRuntimeState) => string
+  renderThinking: (config: DocstreamConfig) => string
+  decorateChunk: (
+    chunk: string,
+    config: DocstreamConfig,
+    runtimeState: ThemeRuntimeState,
+  ) => string
+  renderProgress: (config: DocstreamConfig, runtimeState: ThemeRuntimeState) => string
+  renderPrompt: (config: DocstreamConfig) => string
+  renderCompletion: (config: DocstreamConfig) => string
+  renderError: (error: unknown, config: DocstreamConfig) => string
+}
+
+export type {
+  CliRuntimeContext,
+  DocstreamConfig,
+  ProgressFileEntry,
+  ProgressStore,
+  Theme,
+  ThemeRuntimeState,
+}

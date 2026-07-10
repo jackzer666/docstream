@@ -1,6 +1,5 @@
 import { pathToFileURL } from "node:url"
 
-import chalk from "chalk"
 import { Command } from "commander"
 
 import { loadConfig } from "./config.js"
@@ -8,11 +7,11 @@ import {
   CLI_COMMAND_DESCRIPTION,
   CLI_COMMAND_NAME,
   CLI_FILE_ARGUMENT_DESCRIPTION,
-  CLI_FILE_LOADED_PREFIX,
   CLI_SINGLE_FILE_ONLY_ERROR,
 } from "./messages.js"
 import { generateFileId, loadProgress } from "./progress.js"
 import { readDocumentFile } from "./reader.js"
+import { claudeTheme } from "./theme/claude.js"
 import type { CliRuntimeContext } from "./types.js"
 
 // 创建基础 CLI 命令并声明必需文件参数。
@@ -51,7 +50,18 @@ const createRuntimeContext = async (filePath: string): Promise<CliRuntimeContext
 
 // 使用运行时上下文读取目标文件。
 const readTargetFile = async (runtimeContext: CliRuntimeContext) => {
-  await readDocumentFile(runtimeContext.filePath)
+  return readDocumentFile(runtimeContext.filePath)
+}
+
+// 渲染启动后的主题标题。
+const renderStartupHeader = (runtimeContext: CliRuntimeContext, content: string) => {
+  const { config, offset } = runtimeContext
+  const header = claudeTheme.renderHeader(config, {
+    offset,
+    totalLength: content.length,
+  })
+
+  console.log(header)
 }
 
 // 启动 CLI 并读取用户传入的目标文件。
@@ -65,8 +75,9 @@ const main = async (argv = process.argv) => {
 
   const runtimeContext = await createRuntimeContext(filePath)
 
-  await readTargetFile(runtimeContext)
-  console.log(chalk.dim(`${CLI_FILE_LOADED_PREFIX}: ${filePath}`))
+  const content = await readTargetFile(runtimeContext)
+
+  renderStartupHeader(runtimeContext, content)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -76,5 +87,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   })
 }
 
-export { assertSingleFileInput, createCliProgram, createRuntimeContext, main }
+export {
+  assertSingleFileInput,
+  createCliProgram,
+  createRuntimeContext,
+  main,
+  renderStartupHeader,
+}
 export default main
