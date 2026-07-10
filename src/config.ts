@@ -16,8 +16,8 @@ const DEFAULT_CONFIG: DocstreamConfig = {
   showRealProgress: true,
 }
 
-// 写入完整配置文件并确保目录存在。
-const writeConfig = async (config: DocstreamConfig) => {
+// 保存完整配置文件并确保目录存在。
+const saveConfig = async (config: DocstreamConfig) => {
   await writeJsonFile(CONFIG_FILE_PATH, config)
 }
 
@@ -52,7 +52,7 @@ const loadConfig = async (): Promise<DocstreamConfig> => {
     const config = mergeConfig(userConfig)
 
     if (isMissingDefaultConfigField(userConfig)) {
-      await writeConfig(config)
+      await saveConfig(config)
     }
 
     return config
@@ -61,9 +61,9 @@ const loadConfig = async (): Promise<DocstreamConfig> => {
       throw error
     }
 
-    await writeConfig(DEFAULT_CONFIG)
+    await saveConfig(DEFAULT_CONFIG)
     return DEFAULT_CONFIG
   }
 }
 
-export { CONFIG_FILE_PATH, loadConfig }
+export { CONFIG_FILE_PATH, loadConfig, saveConfig }

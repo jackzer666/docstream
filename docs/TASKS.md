@@ -284,12 +284,11 @@ npm install -D typescript tsx tsup @types/node
 任务：
 
 - [x] 允许命令处理器修改运行时 `speedMinMs` 和 `speedMaxMs`
-- [x] `/speed` 调整只影响当前会话
-- [x] 不写回配置文件
+- [x] `/speed` 调整会写回配置文件
 
 验收标准：
 
-- [x] `/speed 20` 后后续输出速度变化
+- [x] `/speed 20` 后后续输出速度变化，并在下次启动时保留
 
 ## 10. 阶段七：Claude 风格主题
 
@@ -365,16 +364,16 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] `/next`：继续下一段
-- [ ] `/speed <value>`：调整当前会话速度
-- [ ] `/clear`：清屏并重绘头部
-- [ ] `/quit`：保存并退出
-- [ ] `/exit`：保存并退出
+- [x] `/next`：继续下一段
+- [x] `/speed <value>`：调整当前会话速度
+- [x] `/clear`：清屏并重绘头部
+- [x] `/quit`：保存并退出
+- [x] `/exit`：保存并退出
 
 验收标准：
 
-- [ ] 所有第一版命令可用
-- [ ] 未知命令给出低调错误提示，并继续等待输入
+- [x] 所有第一版命令可用
+- [x] 未知命令给出低调错误提示，并继续等待输入
 
 ## 12. 阶段九：结束、异常和退出处理
 

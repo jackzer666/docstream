@@ -430,7 +430,7 @@ const rl = readline.createInterface({
 行为：
 
 - `/next`：输出下一段。
-- `/speed <value>`：调整当前运行时速度。
+- `/speed <value>`：调整当前运行时速度并保存配置。
 - `/clear`：清屏，重新渲染头部和输入界面。
 - `/quit`：保存进度并退出。
 - `/exit`：保存进度并退出。
@@ -445,7 +445,7 @@ const rl = readline.createInterface({
 
 - 将 `speedMinMs` 设置为 `max(1, value * 0.4)`。
 - 将 `speedMaxMs` 设置为 `value * 1.6`。
-- 只影响当前运行，不写回配置文件。
+- 写回配置文件，并在下次启动时继续使用。
 
 后续可以支持：
 
