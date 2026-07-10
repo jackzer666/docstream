@@ -2,6 +2,7 @@ import { pathToFileURL } from "node:url"
 
 import { Command } from "commander"
 
+import { getNextChunk } from "./chunker.js"
 import { loadConfig } from "./config.js"
 import {
   CLI_COMMAND_DESCRIPTION,
@@ -11,6 +12,8 @@ import {
 } from "./messages.js"
 import { generateFileId, loadProgress } from "./progress.js"
 import { readDocumentFile } from "./reader.js"
+import { streamText } from "./streamer.js"
+import { runInputLoop } from "./terminal.js"
 import { claudeTheme } from "./theme/claude.js"
 import type { CliRuntimeContext } from "./types.js"
 
@@ -64,6 +67,33 @@ const renderStartupHeader = (runtimeContext: CliRuntimeContext, content: string)
   console.log(header)
 }
 
+// 输出当前位置对应的下一段文档内容。
+const outputNextChunk = async (runtimeContext: CliRuntimeContext, content: string) => {
+  const { config, offset } = runtimeContext
+  const { chunk, nextOffset } = getNextChunk(content, offset, config)
+  const runtimeState = {
+    offset: nextOffset,
+    totalLength: content.length,
+  }
+
+  console.log(claudeTheme.renderThinking(config))
+  await streamText(claudeTheme.decorateChunk(chunk, config, runtimeState), config)
+
+  runtimeContext.offset = nextOffset
+}
+
+// 将斜杠输入预留给后续的命令处理器。
+const handleCommandInput = (_input: string) => undefined
+
+// 进入交互式输入循环，并在普通输入后输出下一段内容。
+const startInputLoop = async (runtimeContext: CliRuntimeContext, content: string) => {
+  await runInputLoop(
+    runtimeContext.config,
+    () => outputNextChunk(runtimeContext, content),
+    handleCommandInput,
+  )
+}
+
 // 启动 CLI 并读取用户传入的目标文件。
 const main = async (argv = process.argv) => {
   const program = createCliProgram()
@@ -78,6 +108,7 @@ const main = async (argv = process.argv) => {
   const content = await readTargetFile(runtimeContext)
 
   renderStartupHeader(runtimeContext, content)
+  await startInputLoop(runtimeContext, content)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -91,7 +122,10 @@ export {
   assertSingleFileInput,
   createCliProgram,
   createRuntimeContext,
+  handleCommandInput,
   main,
+  outputNextChunk,
   renderStartupHeader,
+  startInputLoop,
 }
 export default main

@@ -19,6 +19,17 @@ const THINKING_MESSAGES = [
   "Thinking...",
   "Reading context...",
   "Synthesizing response...",
+  "Reviewing available references...",
+  "Mapping document structure...",
+  "Indexing local context...",
+  "Resolving related sections...",
+  "Checking response alignment...",
+  "Preparing concise output...",
+  "Analyzing retrieved material...",
+  "Organizing working context...",
+  "Refining context selection...",
+  "Verifying source continuity...",
+  "Composing structured notes...",
 ]
 
 // 中度伪装使用的 Markdown 标题池。
@@ -26,6 +37,15 @@ const CONTEXT_TITLE_TEMPLATES = [
   "## Context Summary",
   "## Retrieved Context",
   "## Working Notes",
+  "## Source Analysis",
+  "## Reference Extract",
+  "## Contextual Findings",
+  "## Document Snapshot",
+  "## Relevant Material",
+  "## Indexed Notes",
+  "## Retrieved Evidence",
+  "## Local Context Review",
+  "## Selected Passages",
 ]
 
 // 中度伪装使用的英文通知池。
@@ -33,6 +53,16 @@ const CONTEXT_NOTICE_MESSAGES = [
   "Notice: context segment prepared",
   "Warning: context window nearing limit",
   "Retrying partial render...",
+  "Notice: local references synchronized",
+  "Notice: document segment indexed",
+  "Warning: response scope adjusted",
+  "Notice: relevant passages consolidated",
+  "Retrying context alignment...",
+  "Notice: source continuity verified",
+  "Warning: large context segment detected",
+  "Notice: working set refreshed",
+  "Notice: contextual metadata updated",
+  "Retrying concise presentation...",
 ]
 
 // 每段输出前最少显示的模拟状态数量。
