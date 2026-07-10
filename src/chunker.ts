@@ -1,3 +1,4 @@
+import { AppError } from "./errors.js"
 import type { DocstreamConfig } from "./types.js"
 
 type ChunkResult = {
@@ -15,14 +16,14 @@ const CHUNK_BOUNDARY_CHARACTERS = new Set(["。", "！", "？", ".", "!", "?", "
 // 校验 chunk 长度为可推进的 JavaScript string index 数量。
 const assertValidChunkSize = (chunkSize: number) => {
   if (!Number.isInteger(chunkSize) || chunkSize < 1) {
-    throw new Error("chunkSize 必须是正整数")
+    throw new AppError("chunk.invalidSize")
   }
 }
 
 // 校验起始位置为有效的 JavaScript string index。
 const assertValidOffset = (offset: number) => {
   if (!Number.isInteger(offset) || offset < 0) {
-    throw new Error("offset 必须是非负整数")
+    throw new AppError("chunk.invalidOffset")
   }
 }
 

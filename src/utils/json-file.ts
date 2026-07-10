@@ -1,6 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname } from "node:path"
 
+import { AppError } from "../errors.js"
+
 // JSON 文件缩进空格数。
 const JSON_INDENT_SPACES = 2
 
@@ -24,7 +26,6 @@ const writeJsonFile = async (filePath: string, value: unknown) => {
 const readJsonFile = async <T>(
   filePath: string,
   parseValue: (value: unknown) => T,
-  damagedFileMessagePrefix: string,
 ): Promise<T> => {
   const content = await readFile(filePath, "utf8")
 
@@ -33,8 +34,11 @@ const readJsonFile = async <T>(
 
     return parseValue(parsedValue)
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`${damagedFileMessagePrefix}：${filePath}。${detail}`)
+    if (error instanceof AppError) {
+      throw error
+    }
+
+    throw new AppError("json.damaged", { path: filePath })
   }
 }
 

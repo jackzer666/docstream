@@ -8,35 +8,31 @@ import {
   CLEAR_COMMAND_NAME,
   EXIT_COMMAND_NAME,
   getCommandName,
+  handleLocaleCommand,
   handleSpeedCommand,
+  LOCALE_COMMAND_NAME,
   NEXT_COMMAND_NAME,
   QUIT_COMMAND_NAME,
   SPEED_COMMAND_NAME,
 } from "./commands.js"
 import { loadConfig, saveConfig } from "./config.js"
-import {
-  CLI_COMMAND_DESCRIPTION,
-  CLI_COMMAND_NAME,
-  CLI_FILE_ARGUMENT_DESCRIPTION,
-  CLI_SINGLE_FILE_ONLY_ERROR,
-} from "./messages.js"
+import { CLI_COMMAND_NAME } from "./messages.js"
+import { configureI18n, getErrorMessage, t } from "./i18n/index.js"
+import type { TranslationValues } from "./i18n/types.js"
 import { generateFileId, loadProgress, saveProgress } from "./progress.js"
 import { readDocumentFile } from "./reader.js"
 import { streamText } from "./streamer.js"
 import { clearScreen, runInputLoop } from "./terminal.js"
 import { claudeTheme } from "./theme/claude.js"
-import type { CliRuntimeContext } from "./types.js"
-
-// 命令处理中的低调通知前缀。
-const COMMAND_NOTICE_PREFIX = "Notice"
+import type { CliRuntimeContext, DocstreamConfig } from "./types.js"
 
 // 创建基础 CLI 命令并声明必需文件参数。
 const createCliProgram = () => {
   return new Command()
     .name(CLI_COMMAND_NAME)
-    .description(CLI_COMMAND_DESCRIPTION)
+    .description(t("cli.commandDescription"))
     .allowExcessArguments(true)
-    .argument("<file>", CLI_FILE_ARGUMENT_DESCRIPTION)
+    .argument("<file>", t("cli.fileArgumentDescription"))
 }
 
 // 校验当前版本只接收一个文件路径参数。
@@ -44,19 +40,23 @@ const assertSingleFileInput = (program: Command) => {
   const [, ...extraFilePaths] = program.args
 
   if (extraFilePaths.length > 0) {
-    program.error(CLI_SINGLE_FILE_ONLY_ERROR)
+    program.error(t("cli.singleFileOnly"))
   }
 }
 
 // 创建包含完整合并配置的 CLI 运行时上下文。
-const createRuntimeContext = async (filePath: string): Promise<CliRuntimeContext> => {
-  const config = await loadConfig()
+const createRuntimeContext = async (
+  filePath: string,
+  config?: DocstreamConfig,
+): Promise<CliRuntimeContext> => {
+  const runtimeConfig = config ?? (await loadConfig())
+  configureI18n(runtimeConfig.locale)
   const progress = await loadProgress()
   const fileId = generateFileId(filePath)
   const offset = progress.files[fileId]?.offset ?? 0
 
   return {
-    config,
+    config: runtimeConfig,
     filePath,
     fileId,
     offset,
@@ -95,9 +95,21 @@ const outputNextChunk = async (runtimeContext: CliRuntimeContext, content: strin
   runtimeContext.offset = nextOffset
 }
 
-// 输出低调的命令处理通知。
-const renderCommandNotice = (message: string) => {
-  console.log(chalk.dim(`${COMMAND_NOTICE_PREFIX}: ${message}`))
+// 输出低调的本地化命令处理通知。
+const renderCommandNotice = (
+  key: string,
+  values: TranslationValues = {},
+) => {
+  const message = t(key, values)
+
+  console.log(chalk.dim(t("cli.notice", { message })))
+}
+
+// 输出低调的本地化命令错误通知。
+const renderCommandError = (error: unknown) => {
+  const message = getErrorMessage(error)
+
+  console.log(chalk.dim(t("cli.notice", { message })))
 }
 
 // 保存当前文件的阅读进度。
@@ -123,12 +135,49 @@ const handleCommandInput = async (
 
   if (commandName === SPEED_COMMAND_NAME) {
     try {
+      const {
+        speedMaxMs: previousSpeedMaxMs,
+        speedMinMs: previousSpeedMinMs,
+      } = runtimeContext.config
       const { speedMaxMs, speedMinMs } = handleSpeedCommand(input, runtimeContext.config)
 
-      await saveConfig(runtimeContext.config)
-      renderCommandNotice(`stream delay set to ${speedMinMs}-${speedMaxMs}ms`)
+      try {
+        await saveConfig(runtimeContext.config)
+      } catch (error) {
+        runtimeContext.config.speedMaxMs = previousSpeedMaxMs
+        runtimeContext.config.speedMinMs = previousSpeedMinMs
+        throw error
+      }
+
+      renderCommandNotice("command.speedUpdated", {
+        maximum: runtimeContext.config.speedMaxMs,
+        minimum: runtimeContext.config.speedMinMs,
+      })
     } catch (error) {
-      renderCommandNotice(error instanceof Error ? error.message : String(error))
+      renderCommandError(error)
+    }
+
+    return false
+  }
+
+  if (commandName === LOCALE_COMMAND_NAME) {
+    try {
+      const locale = handleLocaleCommand(input)
+      const previousLocale = runtimeContext.config.locale
+
+      runtimeContext.config.locale = locale
+
+      try {
+        await saveConfig(runtimeContext.config)
+      } catch (error) {
+        runtimeContext.config.locale = previousLocale
+        throw error
+      }
+
+      configureI18n(locale)
+      renderCommandNotice("command.localeUpdated", { locale })
+    } catch (error) {
+      renderCommandError(error)
     }
 
     return false
@@ -142,11 +191,13 @@ const handleCommandInput = async (
 
   if (commandName === QUIT_COMMAND_NAME || commandName === EXIT_COMMAND_NAME) {
     await saveCurrentProgress(runtimeContext)
-    renderCommandNotice("progress saved")
+    renderCommandNotice("command.progressSaved")
     return true
   }
 
-  renderCommandNotice(`command not recognized: ${commandName || input}`)
+  renderCommandNotice("command.notRecognized", {
+    command: commandName || input,
+  })
   return false
 }
 
@@ -161,6 +212,8 @@ const startInputLoop = async (runtimeContext: CliRuntimeContext, content: string
 
 // 启动 CLI 并读取用户传入的目标文件。
 const main = async (argv = process.argv) => {
+  const config = await loadConfig()
+  configureI18n(config.locale)
   const program = createCliProgram()
 
   program.parse(argv)
@@ -168,7 +221,7 @@ const main = async (argv = process.argv) => {
 
   const [filePath] = program.args
 
-  const runtimeContext = await createRuntimeContext(filePath)
+  const runtimeContext = await createRuntimeContext(filePath, config)
 
   const content = await readTargetFile(runtimeContext)
 
@@ -185,7 +238,7 @@ const isDirectExecution = () => {
 
 if (isDirectExecution()) {
   main().catch((error) => {
-    console.error(error instanceof Error ? error.message : String(error))
+    console.error(getErrorMessage(error))
     process.exit(1)
   })
 }
@@ -200,6 +253,7 @@ export {
   outputNextChunk,
   renderStartupHeader,
   renderCommandNotice,
+  renderCommandError,
   saveCurrentProgress,
   startInputLoop,
 }

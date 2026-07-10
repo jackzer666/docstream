@@ -1,3 +1,5 @@
+import { AppError } from "./errors.js"
+import { DEFAULT_LOCALE, normalizeLocale } from "./i18n/index.js"
 import { CONFIG_FILE_PATH } from "./utils/app-paths.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
 import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
@@ -5,6 +7,7 @@ import type { DocstreamConfig } from "./types.js"
 
 // 默认用户配置。
 const DEFAULT_CONFIG: DocstreamConfig = {
+  locale: DEFAULT_LOCALE,
   theme: "claude",
   modelName: "assistant-code-v1",
   chunkSize: 1000,
@@ -26,6 +29,7 @@ const mergeConfig = (config: Partial<DocstreamConfig>): DocstreamConfig => {
   return {
     ...DEFAULT_CONFIG,
     ...config,
+    locale: normalizeLocale(config.locale),
   }
 }
 
@@ -39,7 +43,7 @@ const isMissingDefaultConfigField = (config: Partial<DocstreamConfig>) => {
 // 解析配置结构。
 const parseConfig = (value: unknown): Partial<DocstreamConfig> => {
   if (!isRecord(value)) {
-    throw new Error("配置内容必须是 JSON 对象")
+    throw new AppError("config.invalidContent")
   }
 
   return value
@@ -48,7 +52,7 @@ const parseConfig = (value: unknown): Partial<DocstreamConfig> => {
 // 加载用户配置，不存在时创建默认配置，缺字段时补齐。
 const loadConfig = async (): Promise<DocstreamConfig> => {
   try {
-    const userConfig = await readJsonFile(CONFIG_FILE_PATH, parseConfig, "配置文件 JSON 损坏")
+    const userConfig = await readJsonFile(CONFIG_FILE_PATH, parseConfig)
     const config = mergeConfig(userConfig)
 
     if (isMissingDefaultConfigField(userConfig)) {

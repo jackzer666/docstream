@@ -1,9 +1,7 @@
 import chalk from "chalk"
 
+import { getErrorMessage, list, t } from "../i18n/index.js"
 import type { DocstreamConfig, Theme, ThemeRuntimeState } from "../types.js"
-
-// 主题顶部显示的 CLI 名称。
-const THEME_TITLE = "Assistant CLI"
 
 // 主题标题边框。
 const HEADER_TOP_BORDER = "╭─"
@@ -14,57 +12,6 @@ const HEADER_LINE_PREFIX = "│"
 // 主题标题底部边框。
 const HEADER_BOTTOM_BORDER = "╰────────────────────────────────"
 
-// 模拟处理状态文案池，不表达实际推理过程。
-const THINKING_MESSAGES = [
-  "Thinking...",
-  "Reading context...",
-  "Synthesizing response...",
-  "Reviewing available references...",
-  "Mapping document structure...",
-  "Indexing local context...",
-  "Resolving related sections...",
-  "Checking response alignment...",
-  "Preparing concise output...",
-  "Analyzing retrieved material...",
-  "Organizing working context...",
-  "Refining context selection...",
-  "Verifying source continuity...",
-  "Composing structured notes...",
-]
-
-// 中度伪装使用的 Markdown 标题池。
-const CONTEXT_TITLE_TEMPLATES = [
-  "## Context Summary",
-  "## Retrieved Context",
-  "## Working Notes",
-  "## Source Analysis",
-  "## Reference Extract",
-  "## Contextual Findings",
-  "## Document Snapshot",
-  "## Relevant Material",
-  "## Indexed Notes",
-  "## Retrieved Evidence",
-  "## Local Context Review",
-  "## Selected Passages",
-]
-
-// 中度伪装使用的英文通知池。
-const CONTEXT_NOTICE_MESSAGES = [
-  "Notice: context segment prepared",
-  "Warning: context window nearing limit",
-  "Retrying partial render...",
-  "Notice: local references synchronized",
-  "Notice: document segment indexed",
-  "Warning: response scope adjusted",
-  "Notice: relevant passages consolidated",
-  "Retrying context alignment...",
-  "Notice: source continuity verified",
-  "Warning: large context segment detected",
-  "Notice: working set refreshed",
-  "Notice: contextual metadata updated",
-  "Retrying concise presentation...",
-]
-
 // 每段输出前最少显示的模拟状态数量。
 const MINIMUM_THINKING_MESSAGE_COUNT = 1
 
@@ -73,9 +20,6 @@ const MAXIMUM_THINKING_MESSAGE_COUNT = 3
 
 // 输入提示符。
 const PROMPT_SYMBOL = "❯"
-
-// 已读取全部上下文时的提示。
-const COMPLETION_MESSAGE = "Task completed: no additional context available."
 
 // 返回包含边界值的随机整数。
 const getRandomInteger = (minimum: number, maximum: number) => {
@@ -89,10 +33,19 @@ const getRandomItem = <Item>(items: readonly Item[]) => {
 
 // 随机选择不重复的模拟状态文案。
 const getThinkingMessages = () => {
-  const availableMessages = [...THINKING_MESSAGES]
+  const availableMessages = [...list("theme.thinkingMessages")]
+  const maximumMessageCount = Math.min(
+    MAXIMUM_THINKING_MESSAGE_COUNT,
+    availableMessages.length,
+  )
+
+  if (maximumMessageCount === 0) {
+    return []
+  }
+
   const messageCount = getRandomInteger(
     MINIMUM_THINKING_MESSAGE_COUNT,
-    MAXIMUM_THINKING_MESSAGE_COUNT,
+    maximumMessageCount,
   )
   const messages: string[] = []
 
@@ -104,11 +57,6 @@ const getThinkingMessages = () => {
   }
 
   return messages
-}
-
-// 将错误转换为适合终端展示的说明。
-const getErrorMessage = (error: unknown) => {
-  return error instanceof Error ? error.message : String(error)
 }
 
 // 根据当前偏移量计算已索引上下文的百分比。
@@ -130,15 +78,17 @@ const renderProgress = (config: DocstreamConfig, runtimeState: ThemeRuntimeState
     return ""
   }
 
-  return `Context indexed: ${getProgressPercentage(runtimeState)}%`
+  return t("theme.progress", {
+    percentage: getProgressPercentage(runtimeState),
+  })
 }
 
 // 渲染 Claude 风格的启动标题。
 const renderHeader = (config: DocstreamConfig, runtimeState: ThemeRuntimeState) => {
   const headerLines = [
-    `${HEADER_TOP_BORDER} ${THEME_TITLE}`,
-    `${HEADER_LINE_PREFIX} Model: ${config.modelName}`,
-    `${HEADER_LINE_PREFIX} Context: ${config.fakeFileName}`,
+    `${HEADER_TOP_BORDER} ${t("theme.title")}`,
+    `${HEADER_LINE_PREFIX} ${t("theme.headerModel", { modelName: config.modelName })}`,
+    `${HEADER_LINE_PREFIX} ${t("theme.headerContext", { fileName: config.fakeFileName })}`,
   ]
   const progress = renderProgress(config, runtimeState)
 
@@ -162,15 +112,15 @@ const decorateChunk = (
   config: DocstreamConfig,
   _runtimeState: ThemeRuntimeState,
 ) => {
-  const title = getRandomItem(CONTEXT_TITLE_TEMPLATES)
-  const notice = getRandomItem(CONTEXT_NOTICE_MESSAGES)
-  const quote = `> Retrieved relevant section from ${config.fakeFileName}`
+  const title = getRandomItem(list("theme.contextTitleTemplates"))
+  const notice = getRandomItem(list("theme.contextNoticeMessages"))
+  const quote = t("theme.quote", { fileName: config.fakeFileName })
   const log = ["```log", notice, "```"].join("\n")
 
   return [
     chalk.cyan.bold(title),
     chalk.dim(quote),
-    chalk.cyan("- Key fragment:"),
+    chalk.cyan(t("theme.keyFragment")),
     chunk,
     chalk.yellow(log),
   ].join("\n\n")
@@ -183,16 +133,16 @@ const renderPrompt = (_config: DocstreamConfig) => {
 
 // 渲染上下文已读取完成的状态。
 const renderCompletion = (_config: DocstreamConfig) => {
-  return chalk.dim(COMPLETION_MESSAGE)
+  return chalk.dim(t("theme.completion"))
 }
 
 // 渲染不暴露调用栈的主题错误信息。
 const renderError = (error: unknown, config: DocstreamConfig) => {
   const errorMessage = getErrorMessage(error)
   const output = [
-    "Error: failed to load workspace context",
-    `Context: ${config.fakeFileName}`,
-    `Reason: ${errorMessage}`,
+    t("theme.errorTitle"),
+    t("theme.errorContext", { fileName: config.fakeFileName }),
+    t("theme.errorReason", { reason: errorMessage }),
   ].join("\n")
 
   return chalk.red(output)

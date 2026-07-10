@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { resolve } from "node:path"
 
+import { AppError } from "./errors.js"
 import { PROGRESS_FILE_PATH } from "./utils/app-paths.js"
 import type { ProgressFileEntry, ProgressStore } from "./types.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
@@ -23,7 +24,7 @@ const generateFileId = (filePath: string) => {
 // 校验 offset 是有效的 JavaScript string index。
 const assertValidOffset = (offset: number) => {
   if (!Number.isInteger(offset) || offset < 0) {
-    throw new Error("进度 offset 必须是非负整数")
+    throw new AppError("progress.invalidOffset")
   }
 }
 
@@ -35,11 +36,11 @@ const writeProgressStore = async (progressStore: ProgressStore) => {
 // 解析进度结构，并确保存在 files 对象。
 const parseProgressStore = (value: unknown): ProgressStore => {
   if (!isRecord(value)) {
-    throw new Error("进度内容必须是 JSON 对象")
+    throw new AppError("progress.invalidContent")
   }
 
   if (!isRecord(value.files)) {
-    throw new Error("进度内容必须包含 files 对象")
+    throw new AppError("progress.missingFiles")
   }
 
   return {
@@ -50,7 +51,7 @@ const parseProgressStore = (value: unknown): ProgressStore => {
 // 加载进度文件，不存在时创建默认进度文件。
 const loadProgress = async (): Promise<ProgressStore> => {
   try {
-    return await readJsonFile(PROGRESS_FILE_PATH, parseProgressStore, "进度文件 JSON 损坏")
+    return await readJsonFile(PROGRESS_FILE_PATH, parseProgressStore)
   } catch (error) {
     if (!isFileNotFoundError(error)) {
       throw error

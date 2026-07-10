@@ -121,6 +121,7 @@ npm install -D typescript tsx tsup @types/node
 
 ```json
 {
+  "locale": "en",
   "theme": "claude",
   "modelName": "assistant-code-v1",
   "chunkSize": 1000,
@@ -369,6 +370,7 @@ npm install -D typescript tsx tsup @types/node
 - [x] `/clear`：清屏并重绘头部
 - [x] `/quit`：保存并退出
 - [x] `/exit`：保存并退出
+- [x] `/locale <locale>`：切换并保存界面语言
 
 验收标准：
 
@@ -537,3 +539,70 @@ docstream-ai ./samples/sample.txt
 - [ ] 文件读完后显示伪装完成消息并留在输入界面
 - [ ] macOS Terminal 或 iTerm2 手工验收通过
 - [ ] README 可以指导本地安装和使用
+
+## 17. 后续改造：终端提示语多语言支持
+
+目标：
+
+- 默认向用户显示英文提示语。
+- 将用户可见文案与业务逻辑分离，为后续增加 `zh-CN` 等语言保留扩展点。
+- 保持命令名称、配置键、文件扩展名和路径等技术标识不翻译。
+
+### 17.1 建立本地化基础设施
+
+任务：
+
+- [x] 新建 `src/i18n/`，包含 locale 类型、翻译器和语言包。
+- [x] 创建完整的英文语言包 `en`，作为默认及回退语言。
+- [x] 定义 `t(key, values)`，支持带参数的提示语插值。
+- [x] 配置新增 `locale` 字段，默认值为 `en`。
+- [x] locale 缺失或不受支持时安全回退到 `en`。
+
+建议结构：
+
+```text
+src/
+  i18n/
+    index.ts
+    types.ts
+    en.ts
+    zh-CN.ts
+  errors.ts
+```
+
+### 17.2 统一错误与通知模型
+
+任务：
+
+- [x] 为用户可见的业务错误定义错误代码与参数，而不是直接抛出展示文本。
+- [x] 使用 `AppError` 或等价结构传递错误代码和插值参数。
+- [x] 在 CLI 或主题渲染层将错误代码翻译为当前 locale 的文本。
+- [x] 命令通知统一通过翻译器生成，不再在 `cli.ts` 中直接拼接英文。
+- [x] 保留底层系统错误的原始细节，仅在本地化提示中安全展示。
+
+### 17.3 迁移现有用户可见文案
+
+任务：
+
+- [x] 迁移 `src/messages.ts` 中的 CLI 与文件读取提示。
+- [x] 迁移 `src/commands.ts` 中 `/speed` 的格式、范围和参数错误提示。
+- [x] 迁移 `config.ts`、`progress.ts`、`chunker.ts`、`streamer.ts` 与 JSON 工具中的校验错误。
+- [x] 迁移 `src/cli.ts` 中的命令通知，例如速度保存、进度保存和未知命令。
+- [x] 迁移 `src/theme/claude.ts` 中的标题、进度、完成、错误、思考词和伪装词池。
+- [x] 删除或收缩分散的提示语常量，确保每个用户可见文案只有一个语言包来源。
+
+### 17.4 后续语言与配置入口
+
+任务：
+
+- [x] 增加 `zh-CN` 语言包时不修改命令、读取、配置或主题业务逻辑。
+- [x] 暂不提供 `--locale <locale>`，当前以配置文件中的 locale 为准。
+- [ ] 在 README 说明默认英文、支持的 locale 与配置方式。
+
+验收标准：
+
+- [x] 默认运行时所有用户可见提示均为英文。
+- [x] 英文语言包覆盖 CLI、命令、主题、文件、配置、进度和校验错误。
+- [x] 不支持的 locale 可安全回退到英文。
+- [x] 增加第二种语言只需添加语言包与测试，不需修改业务逻辑。
+- [ ] 测试覆盖翻译键完整性、参数插值、locale 回退和关键错误输出。

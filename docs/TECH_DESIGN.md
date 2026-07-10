@@ -170,6 +170,7 @@ npm install -g docstream-ai
 
 ```json
 {
+  "locale": "en",
   "theme": "claude",
   "modelName": "assistant-code-v1",
   "chunkSize": 1000,
@@ -425,6 +426,7 @@ const rl = readline.createInterface({
 /clear
 /quit
 /exit
+/locale <locale>
 ```
 
 行为：
@@ -434,6 +436,7 @@ const rl = readline.createInterface({
 - `/clear`：清屏，重新渲染头部和输入界面。
 - `/quit`：保存进度并退出。
 - `/exit`：保存进度并退出。
+- `/locale <locale>`：切换并保存界面语言。
 
 `/speed` 建议格式：
 

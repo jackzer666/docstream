@@ -1,3 +1,4 @@
+import { AppError } from "./errors.js"
 import type { DocstreamConfig } from "./types.js"
 
 // 需要增加额外停顿的中英文标点符号。
@@ -20,7 +21,7 @@ const PUNCTUATION_CHARACTERS = new Set([
 // 校验延迟时间为非负整数。
 const assertValidDelay = (delay: number, name: string) => {
   if (!Number.isInteger(delay) || delay < 0) {
-    throw new Error(`${name} 必须是非负整数`)
+    throw new AppError("stream.invalidDelay", { name })
   }
 }
 
@@ -30,7 +31,7 @@ const assertValidSpeedRange = (speedMinMs: number, speedMaxMs: number) => {
   assertValidDelay(speedMaxMs, "speedMaxMs")
 
   if (speedMinMs > speedMaxMs) {
-    throw new Error("speedMinMs 不能大于 speedMaxMs")
+    throw new AppError("stream.invalidRange")
   }
 }
 

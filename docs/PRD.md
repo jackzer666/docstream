@@ -169,6 +169,7 @@ docstream-ai novel.txt
 - `/clear`：清屏并回到 AI 输入界面，不显示额外伪装工作内容。
 - `/quit`：保存进度并退出。
 - `/exit`：保存进度并退出。
+- `/locale <locale>`：切换并保存界面语言。
 
 普通输入行为：
 
@@ -224,6 +225,7 @@ docstream-ai novel.txt
 
 ```json
 {
+  "locale": "en",
   "theme": "claude",
   "modelName": "assistant-code-v1",
   "chunkSize": 1000,

@@ -1,4 +1,7 @@
+import type { Locale } from "./i18n/types.js"
+
 type DocstreamConfig = {
+  locale: Locale
   theme: string
   modelName: string
   chunkSize: number

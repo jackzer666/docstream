@@ -1,3 +1,6 @@
+import { AppError } from "./errors.js"
+import { getSupportedLocales, isSupportedLocale } from "./i18n/index.js"
+import type { Locale } from "./i18n/types.js"
 import type { DocstreamConfig } from "./types.js"
 
 type RuntimeSpeed = Pick<DocstreamConfig, "speedMinMs" | "speedMaxMs">
@@ -17,14 +20,14 @@ const QUIT_COMMAND_NAME = "/quit"
 // /exit 命令名称。
 const EXIT_COMMAND_NAME = "/exit"
 
+// /locale 命令名称。
+const LOCALE_COMMAND_NAME = "/locale"
+
 // 运行时最小逐字延迟。
 const MINIMUM_SPEED_DELAY_MS = 1
 
 // /speed 可接受的最大延迟值。
 const MAXIMUM_SPEED_DELAY_MS = 1000
-
-// /speed 输入值的可用范围描述。
-const SPEED_INPUT_RANGE_DESCRIPTION = `${MINIMUM_SPEED_DELAY_MS}-${MAXIMUM_SPEED_DELAY_MS}`
 
 // /speed 命令示例。
 const SPEED_COMMAND_EXAMPLE = "/speed 20"
@@ -42,9 +45,11 @@ const assertValidSpeed = (speed: number) => {
     speed < MINIMUM_SPEED_DELAY_MS ||
     speed > MAXIMUM_SPEED_DELAY_MS
   ) {
-    throw new Error(
-      `速度值必须在 ${SPEED_INPUT_RANGE_DESCRIPTION} 毫秒之间，例如 ${SPEED_COMMAND_EXAMPLE}`,
-    )
+    throw new AppError("command.speedInvalidValue", {
+      example: SPEED_COMMAND_EXAMPLE,
+      maximum: MAXIMUM_SPEED_DELAY_MS,
+      minimum: MINIMUM_SPEED_DELAY_MS,
+    })
   }
 }
 
@@ -55,15 +60,36 @@ const getCommandName = (input: string) => {
   return commandName
 }
 
+// 解析并校验 /locale 输入值。
+const parseLocaleCommand = (input: string): Locale => {
+  const commandParts = input.trim().split(/\s+/)
+  const [commandName, locale] = commandParts
+  const available = getSupportedLocales().join(", ")
+
+  if (commandName !== LOCALE_COMMAND_NAME || commandParts.length !== 2) {
+    throw new AppError("command.localeInvalidFormat", { available })
+  }
+
+  if (!isSupportedLocale(locale)) {
+    throw new AppError("command.localeUnsupported", { available, locale })
+  }
+
+  return locale
+}
+
 // 解析并校验 /speed 输入值。
 const parseSpeedCommand = (input: string) => {
   const commandParts = input.trim().split(/\s+/)
   const [commandName, speedValue] = commandParts
 
   if (commandName !== SPEED_COMMAND_NAME || commandParts.length !== 2) {
-    throw new Error(
-      `速度命令格式应为 /speed <毫秒值>，可用范围为 ${SPEED_INPUT_RANGE_DESCRIPTION}，例如 ${SPEED_COMMAND_EXAMPLE}（每字符随机延迟约 8-32ms）`,
-    )
+    throw new AppError("command.speedInvalidFormat", {
+      delayMaximum: Math.round(20 * SPEED_MAXIMUM_RATIO),
+      delayMinimum: Math.round(20 * SPEED_MINIMUM_RATIO),
+      example: SPEED_COMMAND_EXAMPLE,
+      maximum: MAXIMUM_SPEED_DELAY_MS,
+      minimum: MINIMUM_SPEED_DELAY_MS,
+    })
   }
 
   const speed = Number(speedValue)
@@ -99,11 +125,18 @@ const handleSpeedCommand = (input: string, config: DocstreamConfig): RuntimeSpee
   return setRuntimeSpeed(config, speed)
 }
 
+// 处理 /locale 命令并返回目标语言。
+const handleLocaleCommand = (input: string) => {
+  return parseLocaleCommand(input)
+}
+
 export {
   CLEAR_COMMAND_NAME,
   EXIT_COMMAND_NAME,
   getCommandName,
+  handleLocaleCommand,
   handleSpeedCommand,
+  LOCALE_COMMAND_NAME,
   NEXT_COMMAND_NAME,
   QUIT_COMMAND_NAME,
   setRuntimeSpeed,
