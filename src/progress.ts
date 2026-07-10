@@ -1,4 +1,4 @@
-import { PROGRESS_FILE_PATH } from "./paths.js"
+import { PROGRESS_FILE_PATH } from "./utils/app-paths.js"
 import type { ProgressStore } from "./types.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
 import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"

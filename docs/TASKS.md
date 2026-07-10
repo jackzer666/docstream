@@ -73,9 +73,9 @@ dist/
 
 验收标准：
 
-- [x] `npm run dev -- sample.txt` 可以执行开发入口
+- [x] `npm run dev -- samples/sample.txt` 可以执行开发入口
 - [x] `npm run build` 可以生成 `dist/cli.js`
-- [x] `node bin/docstream-ai.js sample.txt` 可以执行编译产物
+- [x] `node bin/docstream-ai.js samples/sample.txt` 可以执行编译产物
 - [x] CLI 入口包含 `#!/usr/bin/env node`
 - [x] `package.json` 中声明 `bin.docstream-ai`
 
@@ -450,8 +450,8 @@ npm test
 准备测试文件：
 
 ```text
-sample.txt
-sample.md
+samples/sample.txt
+samples/sample.md
 ```
 
 执行：
@@ -461,7 +461,7 @@ npm install
 npm run typecheck
 npm run build
 npm link
-docstream-ai ./sample.txt
+docstream-ai ./samples/sample.txt
 ```
 
 检查：

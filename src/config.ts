@@ -1,4 +1,4 @@
-import { CONFIG_FILE_PATH } from "./paths.js"
+import { CONFIG_FILE_PATH } from "./utils/app-paths.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
 import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
 import type { DocstreamConfig } from "./types.js"

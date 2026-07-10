@@ -648,7 +648,7 @@ npm install
 npm run typecheck
 npm run build
 npm link
-docstream-ai ./sample.txt
+docstream-ai ./samples/sample.txt
 ```
 
 验证点：
