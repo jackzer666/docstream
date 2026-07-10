@@ -14,14 +14,67 @@ const HEADER_LINE_PREFIX = "│"
 // 主题标题底部边框。
 const HEADER_BOTTOM_BORDER = "╰────────────────────────────────"
 
-// 模拟处理状态文案。
-const THINKING_MESSAGE = "Thinking..."
+// 模拟处理状态文案池，不表达实际推理过程。
+const THINKING_MESSAGES = [
+  "Thinking...",
+  "Reading context...",
+  "Synthesizing response...",
+]
+
+// 中度伪装使用的 Markdown 标题池。
+const CONTEXT_TITLE_TEMPLATES = [
+  "## Context Summary",
+  "## Retrieved Context",
+  "## Working Notes",
+]
+
+// 中度伪装使用的英文通知池。
+const CONTEXT_NOTICE_MESSAGES = [
+  "Notice: context segment prepared",
+  "Warning: context window nearing limit",
+  "Retrying partial render...",
+]
+
+// 每段输出前最少显示的模拟状态数量。
+const MINIMUM_THINKING_MESSAGE_COUNT = 1
+
+// 每段输出前最多显示的模拟状态数量。
+const MAXIMUM_THINKING_MESSAGE_COUNT = 3
 
 // 输入提示符。
 const PROMPT_SYMBOL = "❯"
 
 // 已读取全部上下文时的提示。
 const COMPLETION_MESSAGE = "Task completed: no additional context available."
+
+// 返回包含边界值的随机整数。
+const getRandomInteger = (minimum: number, maximum: number) => {
+  return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum
+}
+
+// 从模板池随机选择一项。
+const getRandomItem = <Item>(items: readonly Item[]) => {
+  return items[getRandomInteger(0, items.length - 1)]
+}
+
+// 随机选择不重复的模拟状态文案。
+const getThinkingMessages = () => {
+  const availableMessages = [...THINKING_MESSAGES]
+  const messageCount = getRandomInteger(
+    MINIMUM_THINKING_MESSAGE_COUNT,
+    MAXIMUM_THINKING_MESSAGE_COUNT,
+  )
+  const messages: string[] = []
+
+  for (let index = 0; index < messageCount; index += 1) {
+    const messageIndex = getRandomInteger(0, availableMessages.length - 1)
+    const [message] = availableMessages.splice(messageIndex, 1)
+
+    messages.push(message)
+  }
+
+  return messages
+}
 
 // 将错误转换为适合终端展示的说明。
 const getErrorMessage = (error: unknown) => {
@@ -70,16 +123,27 @@ const renderHeader = (config: DocstreamConfig, runtimeState: ThemeRuntimeState) 
 
 // 渲染正文输出前的模拟处理状态。
 const renderThinking = (_config: DocstreamConfig) => {
-  return chalk.dim(THINKING_MESSAGE)
+  return chalk.dim(getThinkingMessages().join("\n"))
 }
 
-// 为正文分段预留主题包装入口。
+// 为正文分段添加中度伪装的 Markdown 与伪日志包装。
 const decorateChunk = (
   chunk: string,
-  _config: DocstreamConfig,
+  config: DocstreamConfig,
   _runtimeState: ThemeRuntimeState,
 ) => {
-  return chunk
+  const title = getRandomItem(CONTEXT_TITLE_TEMPLATES)
+  const notice = getRandomItem(CONTEXT_NOTICE_MESSAGES)
+  const quote = `> Retrieved relevant section from ${config.fakeFileName}`
+  const log = ["```log", notice, "```"].join("\n")
+
+  return [
+    chalk.cyan.bold(title),
+    chalk.dim(quote),
+    chalk.cyan("- Key fragment:"),
+    chunk,
+    chalk.yellow(log),
+  ].join("\n\n")
 }
 
 // 渲染等待用户输入时的提示符。
