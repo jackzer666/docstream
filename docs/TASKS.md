@@ -268,28 +268,28 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 在 `src/streamer.ts` 实现 `streamText(text, config)`
-- [ ] 使用 `process.stdout.write()`
-- [ ] 每个字符使用随机延迟
-- [ ] 标点符号增加额外停顿
+- [x] 在 `src/streamer.ts` 实现 `streamText(text, config)`
+- [x] 使用 `process.stdout.write()`
+- [x] 每个字符使用随机延迟
+- [x] 标点符号增加额外停顿
 
 验收标准：
 
-- [ ] 输出不是一次性打印
-- [ ] 输出速度有随机变化
-- [ ] 中文标点和英文标点停顿明显
+- [x] 输出不是一次性打印
+- [x] 输出速度有随机变化
+- [x] 中文标点和英文标点停顿明显
 
 ### 9.2 支持运行时速度调整
 
 任务：
 
-- [ ] 允许命令处理器修改运行时 `speedMinMs` 和 `speedMaxMs`
-- [ ] `/speed` 调整只影响当前会话
-- [ ] 不写回配置文件
+- [x] 允许命令处理器修改运行时 `speedMinMs` 和 `speedMaxMs`
+- [x] `/speed` 调整只影响当前会话
+- [x] 不写回配置文件
 
 验收标准：
 
-- [ ] `/speed 20` 后后续输出速度变化
+- [x] `/speed 20` 后后续输出速度变化
 
 ## 10. 阶段七：Claude 风格主题
 
