@@ -12,6 +12,7 @@ type DocstreamConfig = {
 
 type ProgressFileEntry = {
   path: string
+  // 使用 JavaScript string index，即 UTF-16 code unit 下标。
   offset: number
   updatedAt: string
 }
@@ -23,6 +24,9 @@ type ProgressStore = {
 type CliRuntimeContext = {
   config: DocstreamConfig
   filePath: string
+  fileId: string
+  // 当前段落开始位置，使用 JavaScript string index。
+  offset: number
   progress: ProgressStore
 }
 

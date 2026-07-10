@@ -209,29 +209,29 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [ ] 使用绝对路径生成文件 ID
-- [ ] 使用 SHA-256 哈希
-- [ ] 不基于文件内容生成 ID
-- [ ] 明确 offset 使用 JavaScript string index
+- [x] 使用绝对路径生成文件 ID
+- [x] 使用 SHA-256 哈希
+- [x] 不基于文件内容生成 ID
+- [x] 明确 offset 使用 JavaScript string index
 
 验收标准：
 
-- [ ] 同一路径每次生成相同 ID
-- [ ] 不同路径生成不同 ID
+- [x] 同一路径每次生成相同 ID
+- [x] 不同路径生成不同 ID
 
 ### 7.3 保存和恢复 offset
 
 任务：
 
-- [ ] 实现 `getProgress(fileId)`
-- [ ] 实现 `saveProgress(fileId, data)`
-- [ ] 每段输出完成后保存 offset
-- [ ] 启动时自动从 offset 继续
+- [x] 实现 `getProgress(fileId)`
+- [x] 实现 `saveProgress(fileId, data)`
+- [x] 每段输出完成后保存 offset
+- [x] 启动时自动从 offset 继续
 
 验收标准：
 
-- [ ] 退出后再次打开同一文件会自动续读
-- [ ] 每个文件进度互不影响
+- [x] 退出后再次打开同一文件会自动续读
+- [x] 每个文件进度互不影响
 
 ## 8. 阶段五：内容分段
 

@@ -1,11 +1,30 @@
+import { createHash } from "node:crypto"
+import { resolve } from "node:path"
+
 import { PROGRESS_FILE_PATH } from "./utils/app-paths.js"
-import type { ProgressStore } from "./types.js"
+import type { ProgressFileEntry, ProgressStore } from "./types.js"
 import { isFileNotFoundError } from "./utils/filesystem.js"
 import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
+
+type ProgressData = Pick<ProgressFileEntry, "path" | "offset">
 
 // 默认进度文件内容。
 const DEFAULT_PROGRESS_STORE: ProgressStore = {
   files: {},
+}
+
+// 根据绝对路径生成稳定的 SHA-256 文件 ID。
+const generateFileId = (filePath: string) => {
+  const absoluteFilePath = resolve(filePath)
+
+  return createHash("sha256").update(absoluteFilePath).digest("hex")
+}
+
+// 校验 offset 是有效的 JavaScript string index。
+const assertValidOffset = (offset: number) => {
+  if (!Number.isInteger(offset) || offset < 0) {
+    throw new Error("进度 offset 必须是非负整数")
+  }
 }
 
 // 写入进度文件并确保目录存在。
@@ -42,4 +61,33 @@ const loadProgress = async (): Promise<ProgressStore> => {
   }
 }
 
-export { PROGRESS_FILE_PATH, loadProgress }
+// 根据文件 ID 读取已保存的进度。
+const getProgress = async (fileId: string) => {
+  const progressStore = await loadProgress()
+
+  return progressStore.files[fileId]
+}
+
+// 保存文件进度并保留其他文件的进度记录。
+const saveProgress = async (fileId: string, data: ProgressData) => {
+  assertValidOffset(data.offset)
+
+  const progressStore = await loadProgress()
+  const absoluteFilePath = resolve(data.path)
+  const progressFileEntry: ProgressFileEntry = {
+    path: absoluteFilePath,
+    offset: data.offset,
+    updatedAt: new Date().toISOString(),
+  }
+
+  const nextProgressStore: ProgressStore = {
+    files: {
+      ...progressStore.files,
+      [fileId]: progressFileEntry,
+    },
+  }
+
+  await writeProgressStore(nextProgressStore)
+}
+
+export { generateFileId, getProgress, PROGRESS_FILE_PATH, loadProgress, saveProgress }
