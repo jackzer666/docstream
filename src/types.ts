@@ -30,6 +30,8 @@ type CliRuntimeContext = {
   fileId: string
   // 当前段落开始位置，使用 JavaScript string index。
   offset: number
+  // 当前会话是否已显示文件读取完成提示。
+  hasDisplayedCompletion: boolean
   progress: ProgressStore
 }
 

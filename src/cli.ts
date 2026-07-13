@@ -26,6 +26,11 @@ import { clearScreen, runInputLoop } from "./terminal.js"
 import { claudeTheme } from "./theme/claude.js"
 import type { CliRuntimeContext, DocstreamConfig } from "./types.js"
 
+type ExitProcess = (code: number) => void
+
+// CLI 正常退出时使用的进程状态码。
+const SUCCESS_EXIT_CODE = 0
+
 // 创建基础 CLI 命令并声明必需文件参数。
 const createCliProgram = () => {
   return new Command()
@@ -60,6 +65,7 @@ const createRuntimeContext = async (
     filePath,
     fileId,
     offset,
+    hasDisplayedCompletion: false,
     progress,
   }
 }
@@ -80,8 +86,28 @@ const renderStartupHeader = (runtimeContext: CliRuntimeContext, content: string)
   console.log(header)
 }
 
+// 输出并保存文件读取完成状态。
+const completeDocumentReading = async (
+  runtimeContext: CliRuntimeContext,
+  content: string,
+) => {
+  if (runtimeContext.hasDisplayedCompletion) {
+    return
+  }
+
+  runtimeContext.offset = content.length
+  await saveCurrentProgress(runtimeContext)
+  console.log(claudeTheme.renderCompletion(runtimeContext.config))
+  runtimeContext.hasDisplayedCompletion = true
+}
+
 // 输出当前位置对应的下一段文档内容。
 const outputNextChunk = async (runtimeContext: CliRuntimeContext, content: string) => {
+  if (runtimeContext.offset >= content.length) {
+    await completeDocumentReading(runtimeContext, content)
+    return
+  }
+
   const { config, offset } = runtimeContext
   const { chunk, nextOffset } = getNextChunk(content, offset, config)
   const runtimeState = {
@@ -93,6 +119,10 @@ const outputNextChunk = async (runtimeContext: CliRuntimeContext, content: strin
   await streamText(claudeTheme.decorateChunk(chunk, config, runtimeState), config)
 
   runtimeContext.offset = nextOffset
+
+  if (nextOffset === content.length) {
+    await completeDocumentReading(runtimeContext, content)
+  }
 }
 
 // 输出低调的本地化命令处理通知。
@@ -118,6 +148,21 @@ const saveCurrentProgress = async (runtimeContext: CliRuntimeContext) => {
     path: runtimeContext.filePath,
     offset: runtimeContext.offset,
   })
+}
+
+// 保存最近完成段落的进度并响应 Ctrl+C 中断。
+const handleSigint = async (
+  runtimeContext: CliRuntimeContext,
+  exitProcess: ExitProcess = process.exit,
+) => {
+  try {
+    await saveCurrentProgress(runtimeContext)
+    renderCommandNotice("command.progressSaved")
+  } catch (error) {
+    renderCommandError(error)
+  }
+
+  exitProcess(SUCCESS_EXIT_CODE)
 }
 
 // 处理斜杠命令，并在需要退出时返回 true。
@@ -203,11 +248,21 @@ const handleCommandInput = async (
 
 // 进入交互式输入循环，并在普通输入后输出下一段内容。
 const startInputLoop = async (runtimeContext: CliRuntimeContext, content: string) => {
-  await runInputLoop(
-    runtimeContext.config,
-    () => outputNextChunk(runtimeContext, content),
-    (input) => handleCommandInput(input, runtimeContext, content),
-  )
+  const handleInterrupt = () => {
+    void handleSigint(runtimeContext)
+  }
+
+  process.once("SIGINT", handleInterrupt)
+
+  try {
+    await runInputLoop(
+      runtimeContext.config,
+      () => outputNextChunk(runtimeContext, content),
+      (input) => handleCommandInput(input, runtimeContext, content),
+    )
+  } finally {
+    process.off("SIGINT", handleInterrupt)
+  }
 }
 
 // 启动 CLI 并读取用户传入的目标文件。
@@ -247,7 +302,9 @@ export {
   assertSingleFileInput,
   createCliProgram,
   createRuntimeContext,
+  completeDocumentReading,
   handleCommandInput,
+  handleSigint,
   isDirectExecution,
   main,
   outputNextChunk,
