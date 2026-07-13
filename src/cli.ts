@@ -15,7 +15,7 @@ import {
   QUIT_COMMAND_NAME,
   SPEED_COMMAND_NAME,
 } from "./commands.js"
-import { loadConfig, saveConfig } from "./config.js"
+import { DEFAULT_CONFIG, loadConfig, saveConfig } from "./config.js"
 import { CLI_COMMAND_NAME } from "./messages.js"
 import { configureI18n, getErrorMessage, t } from "./i18n/index.js"
 import type { TranslationValues } from "./i18n/types.js"
@@ -30,6 +30,9 @@ type ExitProcess = (code: number) => void
 
 // CLI 正常退出时使用的进程状态码。
 const SUCCESS_EXIT_CODE = 0
+
+// CLI 异常退出时使用的进程状态码。
+const FAILURE_EXIT_CODE = 1
 
 // 创建基础 CLI 命令并声明必需文件参数。
 const createCliProgram = () => {
@@ -140,6 +143,11 @@ const renderCommandError = (error: unknown) => {
   const message = getErrorMessage(error)
 
   console.log(chalk.dim(t("cli.notice", { message })))
+}
+
+// 使用主题样式渲染启动阶段的安全错误信息。
+const renderFatalError = (error: unknown, config: DocstreamConfig = DEFAULT_CONFIG) => {
+  console.error(claudeTheme.renderError(error, config))
 }
 
 // 保存当前文件的阅读进度。
@@ -293,8 +301,8 @@ const isDirectExecution = () => {
 
 if (isDirectExecution()) {
   main().catch((error) => {
-    console.error(getErrorMessage(error))
-    process.exit(1)
+    renderFatalError(error, DEFAULT_CONFIG)
+    process.exit(FAILURE_EXIT_CODE)
   })
 }
 
@@ -311,6 +319,7 @@ export {
   renderStartupHeader,
   renderCommandNotice,
   renderCommandError,
+  renderFatalError,
   saveCurrentProgress,
   startInputLoop,
 }

@@ -70,4 +70,4 @@ const loadConfig = async (): Promise<DocstreamConfig> => {
   }
 }
 
-export { CONFIG_FILE_PATH, loadConfig, saveConfig }
+export { CONFIG_FILE_PATH, DEFAULT_CONFIG, loadConfig, saveConfig }

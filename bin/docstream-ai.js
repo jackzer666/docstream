@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-import { main } from "../dist/cli.js";
+import { main, renderFatalError } from "../dist/cli.js"
+
+// CLI 异常退出时使用的进程状态码。
+const FAILURE_EXIT_CODE = 1
 
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+  renderFatalError(error)
+  process.exit(FAILURE_EXIT_CODE)
+})
