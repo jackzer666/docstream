@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto"
 import { resolve } from "node:path"
 
-import { AppError } from "./errors.js"
-import { PROGRESS_FILE_PATH } from "./utils/app-paths.js"
-import type { ProgressFileEntry, ProgressStore } from "./types.js"
-import { isFileNotFoundError } from "./utils/filesystem.js"
-import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
+import { AppError } from "../core/errors.js"
+import { PROGRESS_FILE_PATH } from "../utils/app-paths.js"
+import type { ProgressFileEntry, ProgressStore } from "../core/types.js"
+import { isFileNotFoundError } from "../utils/filesystem.js"
+import { isRecord, readJsonFile, writeJsonFile } from "../utils/json-file.js"
 
 type ProgressData = Pick<ProgressFileEntry, "path" | "offset">
 

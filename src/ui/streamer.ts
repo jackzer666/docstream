@@ -1,5 +1,5 @@
-import { AppError } from "./errors.js"
-import type { DocstreamConfig } from "./types.js"
+import { AppError } from "../core/errors.js"
+import type { DocstreamConfig } from "../core/types.js"
 
 // 需要增加额外停顿的中英文标点符号。
 const PUNCTUATION_CHARACTERS = new Set([

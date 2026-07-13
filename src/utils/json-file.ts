@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname } from "node:path"
 
-import { AppError } from "../errors.js"
+import { AppError } from "../core/errors.js"
 
 // JSON 文件缩进空格数。
 const JSON_INDENT_SPACES = 2

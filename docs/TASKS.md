@@ -56,17 +56,26 @@
 bin/
   docstream-ai.js
 src/
-  cli.ts
-  config.ts
-  progress.ts
-  reader.ts
-  chunker.ts
-  streamer.ts
+  app/
+    cli.ts
+    command-handler.ts
+    runtime.ts
+  core/
+    errors.ts
+    messages.ts
+    types.ts
+  document/
+    chunker.ts
+    reader.ts
+  storage/
+    config.ts
+    progress.ts
+  ui/
+    streamer.ts
+    terminal.ts
+    theme/
+      claude.ts
   commands.ts
-  terminal.ts
-  types.ts
-  theme/
-    claude.ts
 dist/
   cli.js
 ```
@@ -111,8 +120,8 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [x] 在 `src/config.ts` 定义默认配置
-- [x] 在 `src/types.ts` 定义 `DocstreamConfig` 类型
+- [x] 在 `src/storage/config.ts` 定义默认配置
+- [x] 在 `src/core/types.ts` 定义 `DocstreamConfig` 类型
 - [x] 配置路径固定为 `~/.config/docstream-ai/config.json`
 - [x] 不存在时自动创建配置文件
 - [x] 缺少字段时使用默认值补齐
@@ -171,7 +180,7 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [x] 在 `src/reader.ts` 实现文件存在校验
+- [x] 在 `src/document/reader.ts` 实现文件存在校验
 - [x] 校验目标必须是普通文件
 - [x] 只允许 `.txt` 和 `.md`
 - [x] 使用 UTF-8 读取全文
@@ -240,7 +249,7 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [x] 在 `src/chunker.ts` 实现 `getNextChunk(content, offset, config)`
+- [x] 在 `src/document/chunker.ts` 实现 `getNextChunk(content, offset, config)`
 - [x] 默认按 `chunkSize` 字符切分
 - [x] 返回 `{ chunk, nextOffset, done }`
 
@@ -269,7 +278,7 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [x] 在 `src/streamer.ts` 实现 `streamText(text, config)`
+- [x] 在 `src/ui/streamer.ts` 实现 `streamText(text, config)`
 - [x] 使用 `process.stdout.write()`
 - [x] 每个字符使用随机延迟
 - [x] 标点符号增加额外停顿
@@ -297,8 +306,8 @@ npm install -D typescript tsx tsup @types/node
 
 任务：
 
-- [x] 创建 `src/theme/claude.ts`
-- [x] 在 `src/types.ts` 定义主题接口
+- [x] 创建 `src/ui/theme/claude.ts`
+- [x] 在 `src/core/types.ts` 定义主题接口
 - [x] 实现 `renderHeader()`
 - [x] 实现 `renderThinking()`
 - [x] 实现 `decorateChunk()`
@@ -584,11 +593,11 @@ src/
 
 任务：
 
-- [x] 迁移 `src/messages.ts` 中的 CLI 与文件读取提示。
+- [x] 迁移 `src/core/messages.ts` 中的 CLI 与文件读取提示。
 - [x] 迁移 `src/commands.ts` 中 `/speed` 的格式、范围和参数错误提示。
 - [x] 迁移 `config.ts`、`progress.ts`、`chunker.ts`、`streamer.ts` 与 JSON 工具中的校验错误。
-- [x] 迁移 `src/cli.ts` 中的命令通知，例如速度保存、进度保存和未知命令。
-- [x] 迁移 `src/theme/claude.ts` 中的标题、进度、完成、错误、思考词和伪装词池。
+- [x] 迁移 `src/app/command-handler.ts` 中的命令通知，例如速度保存、进度保存和未知命令。
+- [x] 迁移 `src/ui/theme/claude.ts` 中的标题、进度、完成、错误、思考词和伪装词池。
 - [x] 删除或收缩分散的提示语常量，确保每个用户可见文案只有一个语言包来源。
 
 ### 17.4 后续语言与配置入口

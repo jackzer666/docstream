@@ -2,7 +2,7 @@ import { createInterface } from "node:readline/promises"
 import type { Readable, Writable } from "node:stream"
 
 import { claudeTheme } from "./theme/claude.js"
-import type { DocstreamConfig } from "./types.js"
+import type { DocstreamConfig } from "../core/types.js"
 
 type InputHandler = (input: string) => Promise<boolean | void> | boolean | void
 

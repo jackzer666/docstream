@@ -1,6 +1,6 @@
 import { enMessages } from "./en.js"
 import { zhCnMessages } from "./zh-CN.js"
-import { AppError } from "../errors.js"
+import { AppError } from "../core/errors.js"
 import type {
   Locale,
   MessageCatalog,

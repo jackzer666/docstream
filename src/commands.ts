@@ -1,7 +1,7 @@
-import { AppError } from "./errors.js"
+import { AppError } from "./core/errors.js"
 import { getSupportedLocales, isSupportedLocale } from "./i18n/index.js"
 import type { Locale } from "./i18n/types.js"
-import type { DocstreamConfig } from "./types.js"
+import type { DocstreamConfig } from "./core/types.js"
 
 type RuntimeSpeed = Pick<DocstreamConfig, "speedMinMs" | "speedMaxMs">
 

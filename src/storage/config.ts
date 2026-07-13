@@ -1,9 +1,9 @@
-import { AppError } from "./errors.js"
-import { DEFAULT_LOCALE, normalizeLocale } from "./i18n/index.js"
-import { CONFIG_FILE_PATH } from "./utils/app-paths.js"
-import { isFileNotFoundError } from "./utils/filesystem.js"
-import { isRecord, readJsonFile, writeJsonFile } from "./utils/json-file.js"
-import type { DocstreamConfig } from "./types.js"
+import { AppError } from "../core/errors.js"
+import { DEFAULT_LOCALE, normalizeLocale } from "../i18n/index.js"
+import { CONFIG_FILE_PATH } from "../utils/app-paths.js"
+import { isFileNotFoundError } from "../utils/filesystem.js"
+import { isRecord, readJsonFile, writeJsonFile } from "../utils/json-file.js"
+import type { DocstreamConfig } from "../core/types.js"
 
 // 默认用户配置。
 const DEFAULT_CONFIG: DocstreamConfig = {

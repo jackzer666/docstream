@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n/types.js"
+import type { Locale } from "../i18n/types.js"
 
 type DocstreamConfig = {
   locale: Locale

@@ -1,4 +1,4 @@
-import type { TranslationValues } from "./i18n/types.js"
+import type { TranslationValues } from "../i18n/types.js"
 
 class AppError extends Error {
   code: string

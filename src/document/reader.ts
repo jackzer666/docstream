@@ -1,8 +1,8 @@
 import { readFile, stat } from "node:fs/promises"
 import { extname } from "node:path"
 
-import { AppError } from "./errors.js"
-import { isFileNotFoundError } from "./utils/filesystem.js"
+import { AppError } from "../core/errors.js"
+import { isFileNotFoundError } from "../utils/filesystem.js"
 
 // 当前版本允许读取的文件扩展名。
 const SUPPORTED_FILE_EXTENSIONS = new Set([".txt", ".md"])

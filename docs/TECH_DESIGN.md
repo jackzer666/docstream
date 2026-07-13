@@ -36,17 +36,35 @@ docstream-ai/
   bin/
     docstream-ai.js
   src/
-    cli.ts
-    config.ts
-    progress.ts
-    reader.ts
-    chunker.ts
-    streamer.ts
-    theme/
-      claude.ts
+    app/
+      cli.ts
+      command-handler.ts
+      runtime.ts
+    core/
+      errors.ts
+      messages.ts
+      types.ts
+    document/
+      chunker.ts
+      reader.ts
+    storage/
+      config.ts
+      progress.ts
+    ui/
+      streamer.ts
+      terminal.ts
+      theme/
+        claude.ts
+    i18n/
+      en.ts
+      index.ts
+      types.ts
+      zh-CN.ts
+    utils/
+      app-paths.ts
+      filesystem.ts
+      json-file.ts
     commands.ts
-    terminal.ts
-    types.ts
   dist/
     cli.js
   docs/
@@ -61,16 +79,18 @@ docstream-ai/
 模块职责：
 
 - `bin/docstream-ai.js`：命令入口，加载编译后的 `dist/cli.js`。
-- `src/cli.ts`：解析命令参数，启动主流程。
-- `src/config.ts`：加载、合并、初始化用户配置。
-- `src/progress.ts`：读取和保存文件进度。
-- `src/reader.ts`：读取本地 `.txt` 和 `.md` 文件。
-- `src/chunker.ts`：根据配置切分下一段内容。
-- `src/streamer.ts`：随机逐字输出。
-- `src/theme/claude.ts`：Claude 风格伪装输出模板。
-- `src/commands.ts`：处理斜杠命令和普通输入。
-- `src/terminal.ts`：清屏、光标、输入框等终端能力封装。
-- `src/types.ts`：共享类型定义，例如配置、进度、主题接口和运行时状态。
+- `src/app/cli.ts`：解析命令参数，启动主流程。
+- `src/app/command-handler.ts`：处理斜杠命令及配置更新回滚。
+- `src/app/runtime.ts`：管理读取上下文、分段输出和进度保存。
+- `src/storage/config.ts`：加载、合并、初始化用户配置。
+- `src/storage/progress.ts`：读取和保存文件进度。
+- `src/document/reader.ts`：读取本地 `.txt` 和 `.md` 文件。
+- `src/document/chunker.ts`：根据配置切分下一段内容。
+- `src/ui/streamer.ts`：随机逐字输出。
+- `src/ui/theme/claude.ts`：Claude 风格伪装输出模板。
+- `src/commands.ts`：解析斜杠命令参数。
+- `src/ui/terminal.ts`：清屏、光标、输入框等终端能力封装。
+- `src/core/types.ts`：共享类型定义，例如配置、进度、主题接口和运行时状态。
 
 ## 3. package.json 设计
 
@@ -90,8 +110,8 @@ docstream-ai/
     "README.md"
   ],
   "scripts": {
-    "dev": "tsx src/cli.ts",
-    "build": "tsup src/cli.ts --format esm --dts --clean",
+    "dev": "tsx src/app/cli.ts",
+    "build": "tsup src/app/cli.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/**/*.test.ts"
   },
@@ -105,15 +125,17 @@ docstream-ai/
 
 ```js
 #!/usr/bin/env node
-import { main } from "../dist/cli.js";
+import { main, renderFatalError } from "../dist/cli.js"
+
+const FAILURE_EXIT_CODE = 1
 
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+  renderFatalError(error)
+  process.exit(FAILURE_EXIT_CODE)
+})
 ```
 
-对应地，`src/cli.ts` 应导出 `main()`，不依赖 import 副作用启动主流程。这样开发入口、测试和发布入口都更容易控制。
+对应地，`src/app/cli.ts` 应导出 `main()`，不依赖 import 副作用启动主流程。这样开发入口、测试和发布入口都更容易控制。
 
 开发阶段可以直接运行：
 

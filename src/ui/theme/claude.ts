@@ -1,7 +1,7 @@
 import chalk from "chalk"
 
-import { getErrorMessage, list, t } from "../i18n/index.js"
-import type { DocstreamConfig, Theme, ThemeRuntimeState } from "../types.js"
+import { getErrorMessage, list, t } from "../../i18n/index.js"
+import type { DocstreamConfig, Theme, ThemeRuntimeState } from "../../core/types.js"
 
 // 主题标题边框。
 const HEADER_TOP_BORDER = "╭─"

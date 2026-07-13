@@ -11,8 +11,8 @@
     "README.md"
   ],
   "scripts": {
-    "dev": "tsx src/cli.ts",
-    "build": "tsup src/cli.ts --format esm --clean && tsc --emitDeclarationOnly",
+    "dev": "tsx src/app/cli.ts",
+    "build": "tsup src/app/cli.ts --format esm --clean && tsc --emitDeclarationOnly",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/**/*.test.ts"
   },
